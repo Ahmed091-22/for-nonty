@@ -1109,33 +1109,28 @@
 
           og.textAlign = "center";
           og.textBaseline = "middle";
-          og.font = "900 " + fontSize + "px " + fontStack;
+          og.font = "700 " + fontSize + "px " + fontStack;
 
           const measured = og.measureText(word).width;
           const maxAllowed = width * 0.78;
           if (measured > maxAllowed && measured > 0) {
             fontSize *= maxAllowed / measured;
-            og.font = "900 " + fontSize + "px " + fontStack;
+            og.font = "700 " + fontSize + "px " + fontStack;
           }
 
-          og.lineJoin = "round";
-          og.lineCap = "round";
-          og.strokeStyle = "#fff";
-          og.lineWidth = Math.max(4, fontSize * 0.085);
           og.fillStyle = "#fff";
-          og.strokeText(word, ow / 2, oh / 2);
           og.fillText(word, ow / 2, oh / 2);
 
           const data = og.getImageData(0, 0, ow, oh).data;
-          const step = width < 600 ? 2 : 3;
+          const step = width < 600 ? 3 : 4;
           const rawPoints = [];
 
           for (let y = 0; y < oh; y += step) {
             for (let x = 0; x < ow; x += step) {
-              if (data[(y * ow + x) * 4 + 3] > 90) {
+              if (data[(y * ow + x) * 4 + 3] > 140) {
                 rawPoints.push({
-                  x: x + (Math.random() - 0.5) * 1.1,
-                  y: y + height * 0.08 + (Math.random() - 0.5) * 1.1
+                  x: x + (Math.random() - 0.5) * 1.4,
+                  y: y + height * 0.08 + (Math.random() - 0.5) * 1.4
                 });
               }
             }
@@ -1146,8 +1141,8 @@
             for (let i = 0; i < PARTICLE_COUNT; i++) {
               const base = rawPoints[i % rawPoints.length];
               textTargets.push({
-                x: base.x + (Math.random() - 0.5) * 1.2,
-                y: base.y + (Math.random() - 0.5) * 1.2
+                x: base.x + (Math.random() - 0.5) * 1.5,
+                y: base.y + (Math.random() - 0.5) * 1.5
               });
             }
             return;
@@ -1607,7 +1602,7 @@
 
             const twinkle = 0.78 + Math.sin(t * p.twinkleSpeed + p.twinklePhase) * 0.22;
             const drawAlpha = p.alpha * twinkle * (state === "letter" ? 0.5 : 0.96);
-            const sz = isTextMode ? 7 + p.size * 7.5 : 10 + p.size * 12;
+            const sz = isTextMode ? 5.5 + p.size * 6.5 : 10 + p.size * 12;
             const sprite = p.isGold ? spriteGold : spriteAmber;
 
             ctx.globalAlpha = Math.min(1, drawAlpha);
