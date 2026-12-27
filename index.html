@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>For You Nonty</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0a061c;
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .scene {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      cursor: pointer;
+      background: linear-gradient(
+        180deg,
+        #070517 0%,
+        #160c32 22%,
+        #361850 46%,
+        #6f2b62 62%,
+        #bc5565 71%,
+        #e5946a 74%,
+        #6e2c52 74.2%,
+        #2b1237 82.5%,
+        #130824 92%,
+        #090414 100%
+      );
+    }
+
+    #skyCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      display: block;
+      pointer-events: none;
+    }
+
+    .mountains {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 26%;
+      width: 100%;
+      height: 22%;
+      z-index: 3;
+      pointer-events: none;
+      display: block;
+    }
+
+    .mountains-reflection {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 74%;
+      width: 100%;
+      height: 12%;
+      z-index: 2;
+      pointer-events: none;
+      display: block;
+      transform: scaleY(-1);
+      opacity: 0.24;
+      filter: blur(1.4px);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 100%);
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 100%);
+    }
+
+    .horizon-mist {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 72.2%;
+      height: 4.5%;
+      z-index: 4;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(229, 148, 106, 0) 0%,
+        rgba(235, 160, 118, 0.26) 40%,
+        rgba(235, 160, 118, 0.14) 54%,
+        rgba(56, 25, 67, 0) 100%
+      );
+    }
+
+    .boat-wrapper {
+      position: absolute;
+      left: 50%;
+      bottom: 10%;
+      width: clamp(230px, 28vw, 350px);
+      transform: translateX(-50%);
+      z-index: 5;
+      pointer-events: none;
+      animation: boatBob 5.8s ease-in-out infinite;
+    }
+
+    .boat-wrapper svg.boat-main {
+      position: relative;
+      width: 100%;
+      height: auto;
+      display: block;
+      z-index: 2;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6));
+    }
+
+    .boat-reflection {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 86%;
+      width: 100%;
+      z-index: 1;
+      transform: scaleY(-0.68);
+      transform-origin: top center;
+      opacity: 0.44;
+      filter: blur(1.4px);
+      pointer-events: none;
+      animation: boatReflectRipple 4.2s ease-in-out infinite;
+      -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.42) 50%, rgba(0, 0, 0, 0) 100%);
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.42) 50%, rgba(0, 0, 0, 0) 100%);
+    }
+
+    .boat-wakes {
+      position: absolute;
+      left: 50%;
+      bottom: 3%;
+      width: 100%;
+      height: 36px;
+      transform: translateX(-50%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .wake-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 68%;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 212, 165, 0.32);
+      transform: translate(-50%, -50%) scale(0.85, 0.65);
+      opacity: 0;
+      animation: wakeExpand 4.8s ease-out infinite;
+    }
+
+    .wake-ring:nth-child(2) {
+      animation-delay: 1.6s;
+    }
+
+    .wake-ring:nth-child(3) {
+      animation-delay: 3.2s;
+    }
+
+    @keyframes wakeExpand {
+      0% {
+        transform: translate(-50%, -50%) scale(0.76, 0.55);
+        opacity: 0;
+      }
+      22% {
+        opacity: 0.42;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1.48, 1.55);
+        opacity: 0;
+      }
+    }
+
+    @keyframes boatReflectRipple {
+      0%, 100% { transform: scaleY(-0.68) translateX(-2.5px) skewX(-1.8deg); }
+      50%      { transform: scaleY(-0.64) translateX(2.5px) skewX(1.8deg); }
+    }
+
+    @keyframes boatBob {
+      0%, 100% { transform: translateX(-50%) translateY(0px) rotate(-0.7deg); }
+      35%      { transform: translateX(-49.6%) translateY(-5px) rotate(0.45deg); }
+      70%      { transform: translateX(-50.4%) translateY(-2px) rotate(0.75deg); }
+    }
+
+    .intro-title {
+      position: absolute;
+      top: 14%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 8;
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(2.1rem, 5.2vw, 3.6rem);
+      letter-spacing: 0.02em;
+      color: #f6efff;
+      text-shadow:
+        0 0 18px rgba(255, 226, 179, 0.45),
+        0 4px 18px rgba(10, 6, 28, 0.6);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .intro-title.hidden {
+      opacity: 0;
+      transform: translateX(-50%) translateY(-14px);
+    }
+
+    .hero-lantern-anchor {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      transform: translate(-50%, -50%);
+      z-index: 9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      opacity: 1;
+      transition: top 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.65s ease,
+                  transform 0.65s ease;
+    }
+
+    .hero-lantern-anchor.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -44%) scale(0.82);
+    }
+
+    .hero-lantern-anchor.is-lower {
+      top: 56%;
+    }
+
+    .hero-lantern-anchor.is-rising {
+      top: 80%;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .lantern-float {
+      position: relative;
+      animation: gentleFloat 3.6s ease-in-out infinite;
+    }
+
+    .pulse-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 220, 128, 0.55);
+      transform: translate(-50%, -50%) scale(0.85);
+      opacity: 0;
+      pointer-events: none;
+      animation: ringPulse 2.1s ease-out infinite;
+    }
+
+    @keyframes ringPulse {
+      0%   { transform: translate(-50%, -50%) scale(0.75); opacity: 0.7; }
+      100% { transform: translate(-50%, -50%) scale(1.65); opacity: 0; }
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-9px); }
+    }
+
+    .lantern {
+      position: relative;
+      width: clamp(54px, 6.2vw, 74px);
+      height: clamp(68px, 7.8vw, 92px);
+      border-radius: 44% 44% 26% 26% / 48% 48% 24% 24%;
+      background:
+        radial-gradient(ellipse 68% 60% at 50% 66%, #fff8c8 0%, #ffd059 38%, #f28426 78%, #b94418 100%);
+      box-shadow:
+        0 0 28px 10px rgba(255, 193, 74, 0.55),
+        0 0 70px 26px rgba(255, 130, 46, 0.36),
+        inset 0 -8px 18px rgba(255, 248, 196, 0.85);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.35s ease,
+                  box-shadow 0.35s ease;
+    }
+
+    .lantern::before {
+      content: "";
+      position: absolute;
+      inset: 5% 18% 12% 18%;
+      border-radius: 44%;
+      border-left: 1px solid rgba(155, 55, 15, 0.22);
+      border-right: 1px solid rgba(155, 55, 15, 0.22);
+      pointer-events: none;
+    }
+
+    .lantern::after {
+      content: "";
+      position: absolute;
+      left: 18%;
+      right: 18%;
+      bottom: -2px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(98, 34, 16, 0.72);
+    }
+
+    .lantern.lit {
+      transform: scale(1.14);
+      filter: brightness(1.25);
+    }
+
+    .hero-lantern-anchor:hover .lantern.lit {
+      transform: scale(1.2);
+      filter: brightness(1.32);
+      box-shadow:
+        0 0 38px 14px rgba(255, 214, 102, 0.72),
+        0 0 92px 34px rgba(255, 146, 56, 0.45);
+    }
+
+    .flame {
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      width: 14px;
+      height: 18px;
+      transform: translateX(-50%);
+      border-radius: 50% 50% 50% 50%/70% 70% 30% 30%;
+      background: #fff2b0;
+      box-shadow: 0 0 12px 5px #ffd36b;
+      animation: flick 0.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes flick {
+      0%   { transform: translateX(-50%) scale(0.92, 0.9); opacity: 0.88; }
+      100% { transform: translateX(-50%) scale(1.08, 1.12); opacity: 1; }
+    }
+
+    .open-label {
+      margin-top: 20px;
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.15rem, 2.3vw, 1.48rem);
+      color: #fff6e6;
+      letter-spacing: 0.04em;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65), 0 0 18px rgba(255, 211, 107, 0.55);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .open-label.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .flash-burst {
+      position: fixed;
+      inset: 0;
+      z-index: 14;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        circle at 50% 56%,
+        rgba(255, 252, 224, 1) 0%,
+        rgba(255, 215, 118, 0.92) 20%,
+        rgba(255, 152, 58, 0.42) 48%,
+        transparent 74%
+      );
+      transition: opacity 0.42s ease;
+    }
+
+    .flash-burst.active {
+      opacity: 1;
+    }
+
+    .vertical-beam {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      right: 12%;
+      width: 4px;
+      z-index: 15;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(255, 220, 128, 0.95) 28%,
+        rgba(255, 166, 72, 0.9) 62%,
+        rgba(255, 228, 150, 0.25) 100%
+      );
+      box-shadow: 0 0 22px 6px rgba(255, 198, 92, 0.65);
+      opacity: 0;
+      transform: scaleY(0.15);
+      transform-origin: center;
+      transition: opacity 0.48s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .vertical-beam.active {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+
+    .letter-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 16;
+      background: radial-gradient(circle at 50% 48%, rgba(255, 190, 92, 0.14), rgba(10, 6, 28, 0.42) 72%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    .letter-backdrop.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-card {
+      position: fixed;
+      top: 48%;
+      left: 50%;
+      width: min(90vw, 620px);
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: clamp(28px, 4.5vw, 48px) clamp(24px, 5.5vw, 56px) clamp(26px, 4.2vw, 38px);
+      border-radius: 5px;
+      z-index: 18;
+      background:
+        radial-gradient(ellipse 92% 88% at 32% 28%, #fffbe9 0%, #fcecc4 54%, #f2cf94 84%, #dfb073 100%);
+      box-shadow:
+        0 0 0 1px rgba(255, 240, 200, 0.65),
+        0 0 42px 8px rgba(255, 200, 108, 0.38),
+        0 26px 75px rgba(8, 4, 22, 0.62);
+      color: #412f26;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.32);
+      transition: opacity 0.55s ease,
+                  transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(143, 105, 75, 0.45) transparent;
+    }
+
+    .letter-card::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .letter-card::-webkit-scrollbar-thumb {
+      background: rgba(143, 105, 75, 0.42);
+      border-radius: 999px;
+    }
+
+    .letter-card.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .letter-card.glow-flash::after {
+      opacity: 0.92;
+    }
+
+    .letter-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(circle at 50% 45%, #fffce8 0%, #ffe6a8 68%, #f8ca7f 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+    }
+
+    .letter-card header {
+      text-align: center;
+      margin-bottom: clamp(16px, 2.8vw, 24px);
+    }
+
+    .letter-to {
+      display: block;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #8f694b;
+      margin-bottom: 6px;
+    }
+
+    .letter-heading {
+      font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(2rem, 4.4vw, 2.85rem);
+      color: #6b2224;
+      line-height: 1.15;
+    }
+
+    .letter-body {
+      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(1.25rem, 2.4vw, 1.56rem);
+      line-height: 1.56;
+      letter-spacing: 0.01em;
+      color: #3f2d24;
+      text-align: left;
+    }
+
+    .letter-body.rtl {
+      font-family: "Amiri", Georgia, serif;
+      font-style: normal;
+      direction: rtl;
+      text-align: right;
+      font-size: clamp(1.16rem, 2.15vw, 1.38rem);
+      line-height: 1.82;
+      color: #3f2d24;
+    }
+
+    .letter-body p + p {
+      margin-top: 1em;
+    }
+
+    .letter-body.rtl .love-closing {
+      text-align: center;
+      font-weight: 700;
+      font-size: clamp(1.32rem, 2.4vw, 1.58rem);
+      color: #6b2224;
+      margin-top: 0.85em;
+    }
+
+    .letter-signature {
+      margin-top: clamp(18px, 3.2vw, 28px);
+      text-align: right;
+      font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(1.25rem, 2.3vw, 1.52rem);
+      color: #a97a41;
+      opacity: 0.9;
+    }
+
+    .letter-actions {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(143, 105, 75, 0.22);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .letter-nav-btn {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: 0.98rem;
+      letter-spacing: 0.04em;
+      color: #6b2224;
+      background: rgba(255, 250, 232, 0.55);
+      border: 1px solid rgba(107, 34, 36, 0.35);
+      padding: 6px 24px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .letter-nav-btn:hover {
+      background: rgba(255, 248, 220, 0.92);
+      box-shadow: 0 3px 12px rgba(107, 34, 36, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .letter-nav-btn.hidden {
+      display: none;
+    }
+
+    .replay-btn,
+    .sound-btn {
+      position: fixed;
+      bottom: 16px;
+      z-index: 20;
+      border: 1px solid rgba(255, 224, 155, 0.35);
+      background: rgba(16, 8, 30, 0.55);
+      color: rgba(255, 240, 206, 0.88);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.8rem;
+      cursor: pointer;
+      opacity: 0.72;
+      backdrop-filter: blur(6px);
+      transition: opacity 0.25s ease, background 0.25s ease;
+    }
+
+    .replay-btn {
+      left: 16px;
+    }
+
+    .sound-btn {
+      right: 16px;
+    }
+
+    .replay-btn:hover,
+    .sound-btn:hover {
+      opacity: 1;
+      background: rgba(34, 16, 54, 0.82);
+    }
+
+    @media (max-width: 600px) {
+      .letter-body {
+        font-size: 1.14rem;
+        line-height: 1.52;
+      }
+      .letter-body.rtl {
+        font-size: 1.06rem;
+        line-height: 1.75;
+      }
+      .vertical-beam {
+        right: 6%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <audio id="bgMusic" src="song.mp3" preload="auto" autoplay></audio>
+
+  <div class="scene" id="scene">
+    <canvas id="skyCanvas"></canvas>
+
+    <svg class="mountains" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,260 L0,168 L110,126 L230,158 L370,118 L515,152 L670,130 L820,166 L965,112 L1110,148 L1270,116 L1440,154 L1440,260 Z" fill="#662b5c" opacity="0.68" />
+      <path d="M0,260 L0,192 L155,156 L310,188 L475,150 L640,186 L795,160 L955,194 L1120,152 L1295,180 L1440,166 L1440,260 Z" fill="#3d1948" opacity="0.86" />
+      <path d="M0,260 L0,214 L185,188 L350,214 L525,186 L705,212 L890,192 L1065,216 L1240,188 L1440,210 L1440,260 Z" fill="#1b0c2e" />
+    </svg>
+
+    <svg class="mountains-reflection" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,260 L0,192 L155,156 L310,188 L475,150 L640,186 L795,160 L955,194 L1120,152 L1295,180 L1440,166 L1440,260 Z" fill="#3a1746" />
+      <path d="M0,260 L0,214 L185,188 L350,214 L525,186 L705,212 L890,192 L1065,216 L1240,188 L1440,210 L1440,260 Z" fill="#120620" />
+    </svg>
+
+    <div class="horizon-mist" aria-hidden="true"></div>
+
+    <div class="boat-wrapper" aria-hidden="true">
+      <div class="boat-wakes">
+        <span class="wake-ring"></span>
+        <span class="wake-ring"></span>
+        <span class="wake-ring"></span>
+      </div>
+
+      <svg class="boat-reflection" viewBox="0 0 360 170">
+        <path d="M135,118 C135,95 138,83 149,78 C153,76 157,75 159,72 L159,66 C155,63 152,58 153,51 C154,44 159,39 167,38 C174,37 180,41 182,47 C184,53 181,60 176,63 L174,73 C180,76 187,82 190,93 L192,118 Z" fill="#070210" />
+        <path d="M188,118 C189,97 192,86 201,81 C204,79 205,77 205,74 C200,72 197,66 197,59 C197,51 203,46 211,45 C218,45 224,49 226,56 C228,62 225,68 221,71 C224,78 228,88 231,100 C233,107 234,113 234,118 Z" fill="#070210" />
+        <path d="M18,105 C56,112 115,115 180,115 C245,115 304,112 342,105 C330,126 308,142 276,149 C244,155 212,157 180,157 C148,157 116,155 84,149 C52,142 30,126 18,105 Z" fill="#070210" />
+      </svg>
+
+      <svg class="boat-main" viewBox="0 0 360 170">
+        <defs>
+          <linearGradient id="hullGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1f112b" />
+            <stop offset="45%" stop-color="#11081c" />
+            <stop offset="100%" stop-color="#07030f" />
+          </linearGradient>
+          <linearGradient id="rimGlow" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="rgba(255, 200, 128, 0.08)" />
+            <stop offset="28%" stop-color="rgba(255, 210, 145, 0.55)" />
+            <stop offset="50%" stop-color="rgba(255, 226, 175, 0.72)" />
+            <stop offset="72%" stop-color="rgba(255, 210, 145, 0.55)" />
+            <stop offset="100%" stop-color="rgba(255, 200, 128, 0.08)" />
+          </linearGradient>
+          <linearGradient id="personGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1b0e26" />
+            <stop offset="100%" stop-color="#080410" />
+          </linearGradient>
+        </defs>
+
+        <ellipse cx="180" cy="156" rx="134" ry="7" fill="rgba(5, 2, 14, 0.62)" />
+
+        <g>
+          <path d="M135,118 C135,96 138,83 149,78 C154,76 158,74 160,71 L159,64 L173,65 L173,72 C179,75 186,81 189,92 L192,118 Z" fill="url(#personGrad)" />
+          <path d="M153,55 C152,47 156,40 163,37 C170,34 178,36 182,42 C185,46 184,52 182,55 C180,58 179,60 177,61 C174,63 170,66 165,67 C159,67 154,62 153,55 Z" fill="#0d0618" />
+          <path d="M153,57 C152,47 156,39 164,36 C171,34 177,36 181,40 C176,40 171,43 166,47 C161,51 158,56 157,62 C154,60 153,59 153,57 Z" fill="#07030d" />
+          <path d="M162,38 C169,34 177,36 182,41" stroke="rgba(255, 224, 168, 0.58)" stroke-width="1.4" stroke-linecap="round" fill="none" />
+          <path d="M182,43 C184,46 183,50 181,53" stroke="rgba(255, 214, 150, 0.35)" stroke-width="1.1" stroke-linecap="round" fill="none" />
+          <path d="M140,89 C143,82 149,78 156,76" stroke="rgba(255, 212, 148, 0.34)" stroke-width="1.3" stroke-linecap="round" fill="none" />
+          <path d="M174,74 C180,77 185,82 188,89" stroke="rgba(255, 212, 148, 0.28)" stroke-width="1.2" stroke-linecap="round" fill="none" />
+        </g>
+
+        <g>
+          <path d="M188,118 C189,98 192,86 201,81 C204,79 206,77 207,73 L206,67 L218,68 L219,75 C224,80 228,89 230,101 L232,118 Z" fill="url(#personGrad)" />
+          <path d="M198,59 C197,52 201,45 208,43 C215,41 222,44 225,50 C227,54 226,59 224,62 C221,67 216,70 210,70 C203,69 199,65 198,59 Z" fill="#0d0618" />
+          <path d="M199,51 C204,43 213,41 221,45 C228,49 231,59 231,71 C231,82 233,93 234,104 C234,109 230,113 224,113 C220,113 216,110 214,104 C211,94 210,82 208,72 C205,65 198,60 199,51 Z" fill="#07030d" />
+          <path d="M227,63 C232,68 234,76 234,85" stroke="#0b0514" stroke-width="2" stroke-linecap="round" fill="none" />
+          <path d="M201,49 C205,43 214,41 221,45" stroke="rgba(255, 226, 170, 0.56)" stroke-width="1.4" stroke-linecap="round" fill="none" />
+          <path d="M199,52 C197,56 198,60 201,63" stroke="rgba(255, 214, 152, 0.36)" stroke-width="1.1" stroke-linecap="round" fill="none" />
+          <path d="M193,89 C196,84 200,80 204,78" stroke="rgba(255, 212, 148, 0.32)" stroke-width="1.2" stroke-linecap="round" fill="none" />
+          <path d="M221,76 C225,82 228,89 230,96" stroke="rgba(255, 206, 142, 0.25)" stroke-width="1.1" stroke-linecap="round" fill="none" />
+        </g>
+
+        <line x1="124" y1="111" x2="70" y2="152" stroke="#190d24" stroke-width="2.4" stroke-linecap="round" />
+        <ellipse cx="65" cy="155" rx="9" ry="2.8" transform="rotate(-34 65 155)" fill="#13091d" opacity="0.88" />
+
+        <path d="M18,104 C56,112 115,115 180,115 C245,115 304,112 342,104 C331,126 309,143 276,150 C244,156 212,158 180,158 C148,158 116,156 84,150 C51,143 29,126 18,104 Z" fill="url(#hullGrad)" />
+        <path d="M32,120 C88,128 272,128 328,120" stroke="rgba(255, 200, 145, 0.1)" stroke-width="1.2" fill="none" />
+        <path d="M48,134 C104,142 256,142 312,134" stroke="rgba(255, 200, 145, 0.08)" stroke-width="1.1" fill="none" />
+        <path d="M20,104.5 C60,112.5 118,115.5 180,115.5 C242,115.5 300,112.5 340,104.5" stroke="url(#rimGlow)" stroke-width="2" stroke-linecap="round" fill="none" />
+        <path d="M14,102 L26,106" stroke="rgba(255, 214, 152, 0.42)" stroke-width="1.6" stroke-linecap="round" />
+        <path d="M346,102 L334,106" stroke="rgba(255, 214, 152, 0.42)" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+    </div>
+
+    <h1 class="intro-title" id="introTitle">For You Nonty</h1>
+
+    <div class="hero-lantern-anchor" id="heroLantern" role="button" tabindex="0" aria-label="Open love letter">
+      <div class="lantern-float">
+        <div class="pulse-ring"></div>
+        <div class="lantern lit">
+          <div class="flame"></div>
+        </div>
+      </div>
+      <span class="open-label" id="openLabel">Open it</span>
+    </div>
+
+    <div class="flash-burst" id="flashBurst"></div>
+    <div class="vertical-beam" id="verticalBeam"></div>
+    <div class="letter-backdrop" id="letterBackdrop"></div>
+
+    <article class="letter-card" id="letterCard" aria-label="Love letter">
+      <header>
+        <span class="letter-to" id="letterTo">TO</span>
+        <h2 class="letter-heading" id="letterHeading">Nonty</h2>
+      </header>
+      <div class="letter-body" id="letterBody"></div>
+      <p class="letter-signature" id="letterSignature">your favourite person</p>
+      <div class="letter-actions">
+        <button class="letter-nav-btn" id="letterBackBtn" type="button">back</button>
+        <button class="letter-nav-btn" id="letterNextBtn" type="button">next</button>
+      </div>
+    </article>
+
+    <button class="replay-btn" id="replayBtn" type="button">↺ Replay</button>
+    <button class="sound-btn" id="soundBtn" type="button">🔇 Sound</button>
+  </div>
+
+  <script>
+    (function () {
+      const CONFIG = {
+        introTitle: "For You Nonty",
+        skyWord: "Nonty",
+        openPrompt: "Open it",
+        music: {
+          startSec: 0,
+          endSec: 30,
+          volume: 0.06
+        },
+        letterPages: [
+          {
+            to: "TO",
+            heading: "Nonty",
+            rtl: false,
+            paragraphs: [
+              "They say every lantern that rises to the sky carries a wish. I only had one, so I had to repeat it a thousand times.",
+              "They all say the same thing: that you stay, that we keep going, that this feeling I get when you arrive never fades.",
+              "If you ever doubt what you mean to me, look up."
+            ],
+            closing: "",
+            signature: "your favourite person",
+            showNext: true
+          },
+          {
+            to: "TO",
+            heading: "Nonty",
+            rtl: true,
+            paragraphs: [
+              "كل سنة وانتي طيبة يعمري كل اللي عاوز اقولهولك  اني مع دخول سنة جديدة أول حاجه بتيجي في بالي هي إنك تفضلي معايا وتكوني جنبي في كل سنة  وكل لحظة جاية من عمري أنا مش عايز حاجه من الدنيا غير اننا نفضل سوا نضحك سوا ونفرح سوا ونعدي أي حاجة صعبة واحنا سوا يعيوني وقمري  انتي مش مجرد كتكوته  انتي بقيتي كل حاجه  فحياتي بقيتي انتي يكتكوته تغيري يومي كله وان وجودك بيعرفني ان الدنيا لسه فيها حاجات حلوة كتير تستاهل اعيش عشانها واعملها كل حاجه حلوه ف الدنيا دي يقمري عايز أشوفك مبسوطةوضحكتك الكتكوته اوي دي اللي بدوب فيها دي وكل حاجة نفسك فيها تتحققلك ولو في يوم زعلتي أو الدنيا ضاقت بيكي عايزك تفتكري إن ليكي قلب كده سرقاه موجود يكون جنبك مهما حصل ويبقى سندك ويخفف عنك زعلك انا  بوعدك اني هفضل أحاول أخليكي مبسوطة وهفضل أختارك كل يوم من جديد وهفضل أشوفك أجمل واحدة في عيني مهما عدي وقت ومهما اتغيرت الأيام يروحي",
+              "وان شاءالله نفتكر كل حاجه عديناها بحلوها ومرها ونفتكر الذكريات كلها ونصحك عليها وانتي جنبي ومعايا يدكتورتي لو هطلب حاجه من ربنا فهي ان ربنا ميحرمنيش منك ولا من صوتك ولا من ضحكتك ولا من وجودك في حياتي وان شاء الله افضل الانسان اللي تجريله فوقت انتي مبسوطه فيه او زعلانه فيه وتحكيلي وانتي مرتاحه وتحكيلي كل حاجه عنك وبتحصلك لان تفاصيلك بتهمني والله يعمري وان شاءالله سنه جديده هبداها معاكي ويبقى سنيني الجايه كلها فحياتي لانك بقيتي اساس احلامي ومستقبلي كله"
+            ],
+            closing: "بعشقك اوي",
+            signature: "your favourite person",
+            showNext: false
+          }
+        ],
+        autoStartDelay: 1600,
+        swarmDuration: 3600,
+        heartDuration: 2900,
+        dissolveDuration: 900,
+        textSettleBeforeLantern: 2200
+      };
+
+      const canvas = document.getElementById("skyCanvas");
+      const ctx = canvas.getContext("2d");
+      const sceneEl = document.getElementById("scene");
+      const introTitleEl = document.getElementById("introTitle");
+      const heroLanternEl = document.getElementById("heroLantern");
+      const openLabelEl = document.getElementById("openLabel");
+      const flashBurstEl = document.getElementById("flashBurst");
+      const verticalBeamEl = document.getElementById("verticalBeam");
+      const letterBackdropEl = document.getElementById("letterBackdrop");
+      const letterCardEl = document.getElementById("letterCard");
+      const letterToEl = document.getElementById("letterTo");
+      const letterHeadingEl = document.getElementById("letterHeading");
+      const letterBodyEl = document.getElementById("letterBody");
+      const letterSignatureEl = document.getElementById("letterSignature");
+      const letterBackBtn = document.getElementById("letterBackBtn");
+      const letterNextBtn = document.getElementById("letterNextBtn");
+      const replayBtn = document.getElementById("replayBtn");
+      const bgMusic = document.getElementById("bgMusic");
+      const soundBtn = document.getElementById("soundBtn");
+
+      let musicStarted = false;
+      let musicMuted = false;
+
+      bgMusic.volume = CONFIG.music.volume;
+
+      function updateSoundBtn() {
+        if (!musicStarted || musicMuted || bgMusic.paused) {
+          soundBtn.textContent = "🔇 Sound";
+        } else {
+          soundBtn.textContent = "🔊 Sound";
+        }
+      }
+
+      function ensureMusicPlaying() {
+        if (musicMuted) return;
+        if (!musicStarted) {
+          try {
+            bgMusic.currentTime = CONFIG.music.startSec;
+          } catch (err) {}
+        }
+        const p = bgMusic.play();
+        if (p && typeof p.then === "function") {
+          p.then(function () {
+            musicStarted = true;
+            updateSoundBtn();
+          }).catch(function () {
+            musicStarted = false;
+            updateSoundBtn();
+          });
+        } else {
+          musicStarted = true;
+          updateSoundBtn();
+        }
+      }
+
+      ensureMusicPlaying();
+      window.addEventListener("load", ensureMusicPlaying);
+
+      ["pointerdown", "touchstart", "click", "keydown"].forEach(function (evt) {
+        window.addEventListener(evt, function unlockAudio() {
+          if (!musicMuted && bgMusic.paused) {
+            ensureMusicPlaying();
+          }
+        }, { passive: true });
+      });
+
+      bgMusic.addEventListener("loadedmetadata", function () {
+        const effectiveEnd = Math.min(CONFIG.music.endSec, bgMusic.duration || CONFIG.music.endSec);
+        if (bgMusic.currentTime < CONFIG.music.startSec || bgMusic.currentTime >= effectiveEnd) {
+          bgMusic.currentTime = CONFIG.music.startSec;
+        }
+      });
+
+      bgMusic.addEventListener("timeupdate", function () {
+        const effectiveEnd = Math.min(CONFIG.music.endSec, bgMusic.duration || CONFIG.music.endSec);
+        if (bgMusic.currentTime >= effectiveEnd || bgMusic.ended) {
+          bgMusic.currentTime = CONFIG.music.startSec;
+          if (!musicMuted && bgMusic.paused) {
+            bgMusic.play().catch(function () {});
+          }
+        }
+      });
+
+      soundBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (!musicStarted || bgMusic.paused) {
+          musicMuted = false;
+          bgMusic.muted = false;
+          ensureMusicPlaying();
+        } else {
+          musicMuted = !musicMuted;
+          bgMusic.muted = musicMuted;
+          updateSoundBtn();
+        }
+      });
+
+      const reflectCanvas = document.createElement("canvas");
+      const rCtx = reflectCanvas.getContext("2d");
+
+      let currentLetterPage = 0;
+
+      function renderLetterPage(index) {
+        const page = CONFIG.letterPages[index] || CONFIG.letterPages[0];
+        currentLetterPage = index;
+        letterToEl.textContent = page.to;
+        letterHeadingEl.textContent = page.heading;
+        letterSignatureEl.textContent = page.signature;
+        letterNextBtn.classList.toggle("hidden", !page.showNext);
+        letterBodyEl.classList.toggle("rtl", Boolean(page.rtl));
+
+        let html = page.paragraphs.map(function (t) {
+          return "<p>" + t + "</p>";
+        }).join("");
+        if (page.closing) {
+          html += '<p class="love-closing">' + page.closing + "</p>";
+        }
+        letterBodyEl.innerHTML = html;
+        letterCardEl.scrollTop = 0;
+      }
+
+      introTitleEl.textContent = CONFIG.introTitle;
+      openLabelEl.textContent = CONFIG.openPrompt;
+      renderLetterPage(0);
+
+      let width = Math.max(320, window.innerWidth || 800);
+      let height = Math.max(320, window.innerHeight || 600);
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let horizonY = height * 0.74;
+
+      let state = "intro";
+      let sequenceToken = 0;
+      let autoStartTimer = null;
+      let particles = [];
+      let stars = [];
+      let ripples = [];
+      let heartTargets = [];
+      let textTargets = [];
+
+      const PARTICLE_COUNT = width < 640 ? 600 : 950;
+
+      function createGlowSprite(inner, mid, outer, size) {
+        const s = size || 64;
+        const c = document.createElement("canvas");
+        c.width = c.height = s;
+        const g = c.getContext("2d");
+        const r = s / 2;
+        const grad = g.createRadialGradient(r, r, 0, r, r, r);
+        grad.addColorStop(0, inner);
+        grad.addColorStop(0.22, mid);
+        grad.addColorStop(0.58, outer);
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = grad;
+        g.fillRect(0, 0, s, s);
+        return c;
+      }
+
+      function createLanternSprite(w, h) {
+        const cw = w || 56;
+        const ch = h || 72;
+        const c = document.createElement("canvas");
+        c.width = cw;
+        c.height = ch;
+        const g = c.getContext("2d");
+
+        const halo = g.createRadialGradient(cw / 2, ch * 0.54, 2, cw / 2, ch * 0.54, cw * 0.48);
+        halo.addColorStop(0, "rgba(255, 224, 130, 0.78)");
+        halo.addColorStop(0.5, "rgba(255, 138, 48, 0.30)");
+        halo.addColorStop(1, "rgba(255, 100, 30, 0)");
+        g.fillStyle = halo;
+        g.fillRect(0, 0, cw, ch);
+
+        const bw = cw * 0.42;
+        const bh = ch * 0.42;
+        const bx = (cw - bw) / 2;
+        const by = ch * 0.3;
+
+        g.beginPath();
+        g.moveTo(bx + bw * 0.2, by + bh);
+        g.quadraticCurveTo(bx - bw * 0.14, by + bh * 0.45, bx + bw * 0.22, by);
+        g.quadraticCurveTo(cw / 2, by - bh * 0.12, bx + bw * 0.78, by);
+        g.quadraticCurveTo(bx + bw * 1.14, by + bh * 0.45, bx + bw * 0.8, by + bh);
+        g.closePath();
+
+        const bodyGrad = g.createRadialGradient(cw / 2, by + bh * 0.76, 1, cw / 2, by + bh * 0.45, bw * 0.9);
+        bodyGrad.addColorStop(0, "#fffbe0");
+        bodyGrad.addColorStop(0.38, "#ffd059");
+        bodyGrad.addColorStop(0.82, "#ef7d22");
+        bodyGrad.addColorStop(1, "#b43d18");
+        g.fillStyle = bodyGrad;
+        g.fill();
+
+        return c;
+      }
+
+      const spriteGold = createGlowSprite(
+        "rgba(255, 252, 225, 1)",
+        "rgba(255, 206, 92, 0.82)",
+        "rgba(255, 126, 38, 0.16)"
+      );
+      const spriteAmber = createGlowSprite(
+        "rgba(255, 240, 178, 1)",
+        "rgba(255, 162, 62, 0.78)",
+        "rgba(222, 74, 34, 0.14)"
+      );
+      const spriteStarWarm = createGlowSprite(
+        "rgba(255, 252, 238, 1)",
+        "rgba(255, 230, 178, 0.55)",
+        "rgba(255, 200, 130, 0)",
+        32
+      );
+      const spriteStarCool = createGlowSprite(
+        "rgba(244, 248, 255, 1)",
+        "rgba(196, 218, 255, 0.48)",
+        "rgba(140, 175, 255, 0)",
+        32
+      );
+      const spriteMiniLantern = createLanternSprite(56, 72);
+
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function buildStars() {
+        stars = [];
+        const count = Math.min(135, Math.floor((width * height) / 9500));
+        for (let i = 0; i < count; i++) {
+          const depth = Math.pow(Math.random(), 2.2);
+          const isSparkle = depth > 0.72 && Math.random() < 0.45;
+          stars.push({
+            x: Math.random() * width,
+            y: Math.random() * (horizonY * 0.78),
+            r: 0.45 + depth * 1.45,
+            glowSize: 5 + depth * 14,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.55 + Math.random() * 1.65,
+            warm: Math.random() < 0.62,
+            sparkle: isSparkle,
+            baseAlpha: 0.28 + depth * 0.62
+          });
+        }
+      }
+
+      function buildRipples() {
+        ripples = [];
+        const count = 58;
+        for (let i = 0; i < count; i++) {
+          const t = Math.pow(Math.random(), 1.15);
+          ripples.push({
+            t: t,
+            xNorm: Math.random(),
+            widthPx: 36 + t * 170 + Math.random() * 65,
+            speed: (Math.random() * 0.022 + 0.01) * (Math.random() < 0.5 ? 1 : -1),
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.055 + (1 - t) * 0.095
+          });
+        }
+      }
+
+      function buildHeartTargets() {
+        heartTargets = [];
+        const cx = width * 0.5;
+        const cy = height * 0.36;
+        const scale = Math.min(width * 0.017, height * 0.0185, 16.5);
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          const t = Math.random() * Math.PI * 2;
+          const hx = 16 * Math.pow(Math.sin(t), 3);
+          const hy = -(
+            13 * Math.cos(t) -
+            5 * Math.cos(2 * t) -
+            2 * Math.cos(3 * t) -
+            Math.cos(4 * t)
+          );
+          const spread = Math.random() < 0.72 ? scale * 0.72 : scale * 1.65;
+          heartTargets.push({
+            x: cx + hx * scale + (Math.random() - 0.5) * 2 * spread * Math.random(),
+            y: cy + hy * scale + (Math.random() - 0.5) * 2 * spread * Math.random()
+          });
+        }
+        shuffle(heartTargets);
+      }
+
+      function buildTextTargets() {
+        textTargets = [];
+        try {
+          const off = document.createElement("canvas");
+          const ow = Math.max(320, Math.floor(width));
+          const oh = Math.max(180, Math.floor(height * 0.44));
+          off.width = ow;
+          off.height = oh;
+          const og = off.getContext("2d");
+
+          const word = CONFIG.skyWord;
+          let fontSize = Math.min(width * 0.22, height * 0.25, 195);
+          const fontStack = '"Playfair Display", Georgia, serif';
+
+          og.textAlign = "center";
+          og.textBaseline = "middle";
+          og.font = "700 " + fontSize + "px " + fontStack;
+
+          const measured = og.measureText(word).width;
+          const maxAllowed = width * 0.78;
+          if (measured > maxAllowed && measured > 0) {
+            fontSize *= maxAllowed / measured;
+            og.font = "700 " + fontSize + "px " + fontStack;
+          }
+
+          og.fillStyle = "#fff";
+          og.fillText(word, ow / 2, oh / 2);
+
+          const data = og.getImageData(0, 0, ow, oh).data;
+          const step = width < 600 ? 3 : 4;
+          const rawPoints = [];
+
+          for (let y = 0; y < oh; y += step) {
+            for (let x = 0; x < ow; x += step) {
+              if (data[(y * ow + x) * 4 + 3] > 140) {
+                rawPoints.push({
+                  x: x + (Math.random() - 0.5) * 1.4,
+                  y: y + height * 0.08 + (Math.random() - 0.5) * 1.4
+                });
+              }
+            }
+          }
+
+          if (rawPoints.length > 0) {
+            shuffle(rawPoints);
+            for (let i = 0; i < PARTICLE_COUNT; i++) {
+              const base = rawPoints[i % rawPoints.length];
+              textTargets.push({
+                x: base.x + (Math.random() - 0.5) * 1.5,
+                y: base.y + (Math.random() - 0.5) * 1.5
+              });
+            }
+            return;
+          }
+        } catch (err) {}
+
+        if (heartTargets.length === 0) buildHeartTargets();
+        textTargets = heartTargets.slice();
+      }
+
+      function resize() {
+        width = Math.max(320, window.innerWidth || 800);
+        height = Math.max(320, window.innerHeight || 600);
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        horizonY = height * 0.74;
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        reflectCanvas.width = Math.floor(width);
+        reflectCanvas.height = Math.floor(horizonY);
+
+        buildStars();
+        buildRipples();
+        buildHeartTargets();
+        buildTextTargets();
+      }
+
+      function initParticles() {
+        particles = [];
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          particles.push({
+            x: width * 0.5 + (Math.random() - 0.5) * 60,
+            y: height * 0.44 + (Math.random() - 0.5) * 40,
+            vx: 0,
+            vy: 0,
+            tx: width * 0.5,
+            ty: height * 0.35,
+            size: 0.42 + Math.pow(Math.random(), 2) * 1.05,
+            alpha: 0,
+            targetAlpha: 0,
+            twinklePhase: Math.random() * Math.PI * 2,
+            twinkleSpeed: 1.5 + Math.random() * 2.8,
+            isGold: Math.random() < 0.65,
+            ease: 0.032 + Math.random() * 0.038,
+            swarmSpeedY: 0.45 + Math.random() * 1.05,
+            swayAmp: 0.2 + Math.random() * 0.55,
+            swayFreq: 0.5 + Math.random() * 1.2
+          });
+        }
+      }
+
+      function scheduleAutoStart() {
+        clearTimeout(autoStartTimer);
+        autoStartTimer = setTimeout(function () {
+          if (state === "intro") {
+            launchSwarmState();
+          }
+        }, CONFIG.autoStartDelay);
+      }
+
+      function launchSwarmState() {
+        clearTimeout(autoStartTimer);
+        const token = ++sequenceToken;
+        state = "swarm";
+
+        introTitleEl.classList.add("hidden");
+        heroLanternEl.classList.add("is-hidden");
+
+        particles.forEach(function (p, idx) {
+          const depth = Math.pow(Math.random(), 1.35);
+          p.x = idx < 180
+            ? width * 0.5 + (Math.random() - 0.5) * width * 0.68
+            : Math.random() * width;
+          p.y = horizonY + 10 + Math.random() * 160;
+          p.size = 0.26 + depth * 0.92;
+          p.swarmSpeedY = 0.42 + depth * 1.35;
+          p.alpha = 0;
+          p.targetAlpha = 0.45 + depth * 0.55;
+        });
+
+        setTimeout(function () {
+          if (token !== sequenceToken) return;
+          enterHeartState(token);
+        }, CONFIG.swarmDuration);
+      }
+
+      function enterHeartState(token) {
+        state = "heart";
+        shuffle(heartTargets);
+        particles.forEach(function (p, i) {
+          const t = heartTargets[i % heartTargets.length];
+          p.tx = t.x;
+          p.ty = t.y;
+          p.ease = 0.035 + Math.random() * 0.032;
+          p.targetAlpha = 0.68 + Math.random() * 0.32;
+        });
+
+        setTimeout(function () {
+          if (token !== sequenceToken) return;
+          enterDissolveState(token);
+        }, CONFIG.heartDuration);
+      }
+
+      function enterDissolveState(token) {
+        state = "dissolve";
+        const cx = width * 0.5;
+        const cy = height * 0.36;
+        particles.forEach(function (p) {
+          const angle = Math.atan2(p.y - cy, p.x - cx) + (Math.random() - 0.5) * 0.9;
+          const speed = 1.2 + Math.random() * 3.8;
+          p.vx = Math.cos(angle) * speed;
+          p.vy = Math.sin(angle) * speed - 0.6;
+          p.targetAlpha = 0.35 + Math.random() * 0.6;
+        });
+
+        setTimeout(function () {
+          if (token !== sequenceToken) return;
+          enterTextState(token);
+        }, CONFIG.dissolveDuration);
+      }
+
+      function enterTextState(token) {
+        state = "text";
+        shuffle(textTargets);
+        particles.forEach(function (p, i) {
+          const t = textTargets[i % textTargets.length];
+          p.tx = t.x;
+          p.ty = t.y;
+          p.ease = 0.048 + Math.random() * 0.04;
+          p.targetAlpha = 0.72 + Math.random() * 0.28;
+        });
+
+        setTimeout(function () {
+          if (token !== sequenceToken) return;
+          enterOpenLanternState();
+        }, CONFIG.textSettleBeforeLantern);
+      }
+
+      function enterOpenLanternState() {
+        state = "openLantern";
+        heroLanternEl.classList.remove("is-hidden");
+        heroLanternEl.classList.add("is-rising");
+
+        setTimeout(function () {
+          if (state !== "openLantern") return;
+          heroLanternEl.classList.remove("is-rising");
+          heroLanternEl.classList.add("is-lower");
+          openLabelEl.classList.add("visible");
+        }, 60);
+      }
+
+      function openLetterCard() {
+        if (state !== "openLantern") return;
+        state = "letter";
+        renderLetterPage(0);
+
+        flashBurstEl.classList.add("active");
+        verticalBeamEl.classList.add("active");
+        letterCardEl.classList.add("glow-flash");
+
+        setTimeout(function () {
+          heroLanternEl.classList.add("is-hidden");
+          letterBackdropEl.classList.add("visible");
+          letterCardEl.classList.add("open");
+        }, 180);
+
+        setTimeout(function () {
+          flashBurstEl.classList.remove("active");
+          letterCardEl.classList.remove("glow-flash");
+        }, 560);
+
+        setTimeout(function () {
+          verticalBeamEl.classList.remove("active");
+        }, 820);
+      }
+
+      function switchToLetterPage(index) {
+        letterCardEl.classList.add("glow-flash");
+        setTimeout(function () {
+          renderLetterPage(index);
+        }, 200);
+        setTimeout(function () {
+          letterCardEl.classList.remove("glow-flash");
+        }, 520);
+      }
+
+      function closeLetterCard() {
+        if (state !== "letter") return;
+        state = "openLantern";
+
+        verticalBeamEl.classList.add("active");
+        letterCardEl.classList.add("glow-flash");
+
+        setTimeout(function () {
+          letterCardEl.classList.remove("open");
+          letterBackdropEl.classList.remove("visible");
+          heroLanternEl.classList.remove("is-hidden");
+          heroLanternEl.classList.add("is-lower");
+          openLabelEl.classList.add("visible");
+        }, 120);
+
+        setTimeout(function () {
+          letterCardEl.classList.remove("glow-flash");
+          verticalBeamEl.classList.remove("active");
+        }, 650);
+      }
+
+      function replayAll() {
+        clearTimeout(autoStartTimer);
+        sequenceToken++;
+        state = "intro";
+
+        flashBurstEl.classList.remove("active");
+        verticalBeamEl.classList.remove("active");
+        letterBackdropEl.classList.remove("visible");
+        letterCardEl.classList.remove("open", "glow-flash");
+
+        introTitleEl.classList.remove("hidden");
+        openLabelEl.classList.remove("visible");
+        heroLanternEl.classList.remove("is-hidden", "is-lower", "is-rising");
+
+        particles.forEach(function (p) {
+          p.alpha = 0;
+          p.targetAlpha = 0;
+        });
+
+        renderLetterPage(0);
+        scheduleAutoStart();
+      }
+
+      heroLanternEl.addEventListener("click", function (e) {
+        e.stopPropagation();
+        ensureMusicPlaying();
+        if (state === "intro") {
+          launchSwarmState();
+        } else if (state === "openLantern") {
+          openLetterCard();
+        }
+      });
+
+      heroLanternEl.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          heroLanternEl.click();
+        }
+      });
+
+      sceneEl.addEventListener("click", function () {
+        ensureMusicPlaying();
+        if (state === "intro") {
+          launchSwarmState();
+        } else if (state === "openLantern") {
+          openLetterCard();
+        }
+      });
+
+      letterBackBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (currentLetterPage === 0) {
+          closeLetterCard();
+        } else {
+          switchToLetterPage(0);
+        }
+      });
+
+      letterNextBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        switchToLetterPage(1);
+      });
+
+      letterCardEl.addEventListener("click", function (e) {
+        e.stopPropagation();
+      });
+
+      letterBackdropEl.addEventListener("click", closeLetterCard);
+
+      replayBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        ensureMusicPlaying();
+        replayAll();
+      });
+
+      window.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && state === "letter") {
+          closeLetterCard();
+        }
+      });
+
+      function drawStars(timeSec) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const twinkle = 0.45 + 0.55 * (Math.sin(timeSec * s.speed + s.phase) * 0.5 + 0.5);
+          const alpha = s.baseAlpha * twinkle;
+          const sprite = s.warm ? spriteStarWarm : spriteStarCool;
+
+          ctx.globalAlpha = Math.min(1, alpha * 0.85);
+          ctx.drawImage(
+            sprite,
+            s.x - s.glowSize / 2,
+            s.y - s.glowSize / 2,
+            s.glowSize,
+            s.glowSize
+          );
+
+          ctx.globalAlpha = Math.min(1, alpha);
+          ctx.fillStyle = s.warm ? "#fff9eb" : "#eef4ff";
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (s.sparkle && twinkle > 0.72) {
+            const len = s.r * (4.2 + twinkle * 2.2);
+            ctx.globalAlpha = (twinkle - 0.65) * 1.15;
+            ctx.strokeStyle = s.warm ? "rgba(255, 240, 200, 0.9)" : "rgba(220, 236, 255, 0.9)";
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(s.x - len, s.y);
+            ctx.lineTo(s.x + len, s.y);
+            ctx.moveTo(s.x, s.y - len);
+            ctx.lineTo(s.x, s.y + len);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawRealisticWater(timeSec) {
+        const waterH = height - horizonY;
+        const rh = reflectCanvas.height;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, horizonY, width, waterH);
+        ctx.clip();
+
+        const horizonGlow = ctx.createLinearGradient(0, horizonY, 0, horizonY + waterH * 0.72);
+        horizonGlow.addColorStop(0, "rgba(235, 152, 112, 0.30)");
+        horizonGlow.addColorStop(0.28, "rgba(138, 56, 92, 0.16)");
+        horizonGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = horizonGlow;
+        ctx.fillRect(0, horizonY, width, waterH);
+
+        const stripH = 2.5;
+        const verticalSquash = 0.35;
+        const reflectionStrength = state === "swarm" ? 0.56 : (state === "letter" ? 0.25 : 0.48);
+
+        ctx.globalCompositeOperation = "lighter";
+        for (let wy = 0; wy < waterH; wy += stripH) {
+          const depth = wy / waterH;
+          const srcY = rh - 1 - (wy / verticalSquash);
+          if (srcY < 0 || srcY >= rh) continue;
+
+          const waveAmp = 1.6 + Math.pow(depth, 1.32) * 18;
+          const waveX =
+            Math.sin(wy * 0.2 - timeSec * 2.8) * waveAmp * 0.62 +
+            Math.sin(wy * 0.46 + timeSec * 4.1) * waveAmp * 0.38;
+
+          const shimmer = 0.78 + Math.sin(wy * 0.32 + timeSec * 3.5) * 0.22;
+          const fadeOut = Math.pow(1 - depth, 1.35);
+
+          ctx.globalAlpha = reflectionStrength * fadeOut * shimmer;
+          ctx.drawImage(
+            reflectCanvas,
+            0, srcY, width, stripH / verticalSquash,
+            waveX, horizonY + wy, width, stripH + 0.6
+          );
+        }
+
+        ctx.globalCompositeOperation = "screen";
+        for (let i = 0; i < ripples.length; i++) {
+          const rp = ripples[i];
+          rp.xNorm = (rp.xNorm + rp.speed * 0.02 + 1) % 1;
+          const ry = horizonY + 5 + rp.t * (waterH - 10);
+          const rx = rp.xNorm * width;
+          const twinkle = 0.4 + 0.6 * Math.sin(timeSec * 2.6 + rp.phase);
+          const a = rp.alpha * twinkle;
+
+          const g = ctx.createLinearGradient(rx - rp.widthPx / 2, ry, rx + rp.widthPx / 2, ry);
+          g.addColorStop(0, "rgba(255, 224, 178, 0)");
+          g.addColorStop(0.5, "rgba(255, 224, 178, " + a.toFixed(3) + ")");
+          g.addColorStop(1, "rgba(255, 224, 178, 0)");
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = g;
+          ctx.fillRect(rx - rp.widthPx / 2, ry, rp.widthPx, 1 + rp.t * 1.15);
+        }
+
+        ctx.restore();
+      }
+
+      function render(now) {
+        const t = now * 0.001;
+        ctx.clearRect(0, 0, width, height);
+        rCtx.clearRect(0, 0, reflectCanvas.width, reflectCanvas.height);
+
+        drawStars(t);
+
+        if (state === "intro" || state === "openLantern") {
+          const lx = width * 0.5;
+          const ly = state === "intro" ? height * 0.44 : height * 0.56;
+          const pulse = 0.92 + Math.sin(t * 2.2) * 0.08;
+          rCtx.drawImage(spriteGold, lx - 95 * pulse, ly - 105 * pulse, 190 * pulse, 210 * pulse);
+          rCtx.drawImage(spriteMiniLantern, lx - 36, ly - 46, 72, 92);
+        }
+
+        if (state === "swarm") {
+          ctx.save();
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.y -= p.swarmSpeedY;
+            p.x += Math.sin(t * p.swayFreq + p.twinklePhase) * p.swayAmp;
+            p.alpha += (p.targetAlpha - p.alpha) * 0.04;
+
+            if (p.y < -40) {
+              p.y = horizonY + 12;
+              p.x = Math.random() * width;
+            }
+            if (p.alpha < 0.02 || p.y > horizonY + 25) continue;
+            const dw = 18 + p.size * 24;
+            const dh = dw * 1.28;
+            ctx.globalAlpha = Math.min(1, p.alpha);
+            ctx.drawImage(spriteMiniLantern, p.x - dw / 2, p.y - dh / 2, dw, dh);
+
+            if (p.y < horizonY) {
+              rCtx.globalAlpha = Math.min(1, p.alpha);
+              rCtx.drawImage(spriteMiniLantern, p.x - dw / 2, p.y - dh / 2, dw, dh);
+            }
+          }
+          ctx.restore();
+        } else if (state !== "intro") {
+          const isTextMode = state === "text" || state === "openLantern" || state === "letter";
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          rCtx.save();
+          rCtx.globalCompositeOperation = "lighter";
+
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            if (state === "dissolve") {
+              p.x += p.vx;
+              p.y += p.vy;
+              p.vx *= 0.985;
+              p.vy *= 0.985;
+            } else {
+              p.x += (p.tx - p.x) * p.ease;
+              p.y += (p.ty - p.y) * p.ease;
+              const drift = isTextMode ? 0.08 : 0.14;
+              p.x += Math.sin(t * 1.9 + p.twinklePhase) * drift;
+              p.y += Math.cos(t * 1.6 + p.twinklePhase) * drift;
+            }
+            p.alpha += (p.targetAlpha - p.alpha) * 0.055;
+            if (p.alpha < 0.015) continue;
+
+            const twinkle = 0.78 + Math.sin(t * p.twinkleSpeed + p.twinklePhase) * 0.22;
+            const drawAlpha = p.alpha * twinkle * (state === "letter" ? 0.5 : 0.96);
+            const sz = isTextMode ? 5.5 + p.size * 6.5 : 10 + p.size * 12;
+            const sprite = p.isGold ? spriteGold : spriteAmber;
+
+            ctx.globalAlpha = Math.min(1, drawAlpha);
+            ctx.drawImage(sprite, p.x - sz / 2, p.y - sz / 2, sz, sz);
+
+            if (isTextMode && state !== "letter") {
+              ctx.globalAlpha = Math.min(1, drawAlpha * 0.9);
+              ctx.fillStyle = "#fff9e6";
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, 0.7 + p.size * 0.55, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            if (p.y < horizonY) {
+              rCtx.globalAlpha = Math.min(1, drawAlpha * 0.92);
+              rCtx.drawImage(sprite, p.x - sz * 0.75, p.y - sz * 0.75, sz * 1.5, sz * 1.5);
+            }
+          }
+          rCtx.restore();
+          ctx.restore();
+        }
+
+        drawRealisticWater(t);
+
+        requestAnimationFrame(render);
+      }
+
+      resize();
+      initParticles();
+      scheduleAutoStart();
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          buildTextTargets();
+          if (state === "text" || state === "openLantern" || state === "letter") {
+            particles.forEach(function (p, i) {
+              const t = textTargets[i % textTargets.length];
+              p.tx = t.x;
+              p.ty = t.y;
+            });
+          }
+        });
+      }
+
+      let resizeTimer = null;
+      window.addEventListener("resize", function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+          resize();
+          if (state === "heart") {
+            particles.forEach(function (p, i) {
+              const t = heartTargets[i % heartTargets.length];
+              p.tx = t.x;
+              p.ty = t.y;
+            });
+          } else if (state === "text" || state === "openLantern" || state === "letter") {
+            particles.forEach(function (p, i) {
+              const t = textTargets[i % textTargets.length];
+              p.tx = t.x;
+              p.ty = t.y;
+            });
+          }
+        }, 140);
+      });
+
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
